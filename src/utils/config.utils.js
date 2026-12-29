@@ -1,10 +1,10 @@
 import fs from "fs/promises";
-import axiox from "axios";
+import axios from "axios";
 import rl from "./rl.utils.js";
 import {CONFIG_FILE_PATH, CONFIG_DIR_PATH} from "./constant.utils.js";
 
 
-async function ensureConfigFile(){
+export async function ensureConfigFile(){
     try{
         await fs.access(CONFIG_FILE_PATH)
     } catch (error) {
@@ -26,25 +26,31 @@ export async function readConfigFile(){
 
 async function checkApiKey(apiKey){
     try {
-        const response = await axiox.get("https:/api.cohere.com/v1/models",{
-            Headers:{
-                "Authroizatio":`Bearer${apiKey}`
+        await axios.get("https://api.cohere.com/v1/models",{
+            headers:{
+                "Authorization":`Bearer ${apiKey}`
             }
         })
         return true
     } catch (error) {
 
-        if(error.statusCode == 401){
-            return false
+           if (
+            error.response?.status === 401 ||
+            error.response?.status === 403
+        ) {
+            return false;
         }
+
+        throw error;
     }
-}
+    }
+
 export async function getApiKey(){
     
-    const config =await readConfigfFile()
+    const config =await readConfigFile()
 
     while(!config.apiKey || !(await checkApiKey(config.apiKey))){
-        const apiKey = await rl.guestion("Enter your API key:")
+        const apiKey = await rl.question("Enter your API key:")
         config.apiKey = apiKey
         await fs.writeFile(CONFIG_FILE_PATH,JSON.stringify(config))
     }

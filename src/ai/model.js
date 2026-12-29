@@ -1,11 +1,11 @@
-import {ChatOpenAI} from "@langchain/openai"
+import { ChatOpenAI } from "@langchain/openai"
 
 function createModel(apiKey){
     const model = new ChatOpenAI({
         apiKey : apiKey,
         model : "command-a-plus-05-2026",
         configuration:{
-            baseURL:"https://apip.cohere.ai/compatibility/v1"
+            baseURL:"https://api.cohere.ai/compatibility/v1"
 
         }
     })
